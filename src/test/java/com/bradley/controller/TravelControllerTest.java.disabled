@@ -1,0 +1,41 @@
+package com.bradley.controller;
+
+import com.bradley.dto.TravelRequest;
+import com.bradley.dto.TravelResponse;
+import com.bradley.service.TravelService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(TravelController.class)
+@org.springframework.test.context.ActiveProfiles("test")
+class TravelControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private TravelService travelService;
+
+    @Test
+    void estimateTravel_ShouldReturnOk() throws Exception {
+        TravelResponse response = new TravelResponse(List.of());
+        when(travelService.estimateTravelCost(any(TravelRequest.class))).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/travel/estimate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        "{\"source\": \"Hyderabad\", \"distanceKm\": 540, \"mode\": \"TRAIN\", \"travelClass\": \"3A\"}"))
+                .andExpect(status().isOk());
+    }
+}

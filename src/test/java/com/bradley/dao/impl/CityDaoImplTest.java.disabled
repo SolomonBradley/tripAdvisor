@@ -1,0 +1,38 @@
+package com.bradley.dao.impl;
+
+import com.bradley.domain.City;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@JdbcTest
+@Import(CityDaoImpl.class)
+@org.springframework.test.context.ActiveProfiles("test")
+class CityDaoImplTest {
+
+    @Autowired
+    private CityDaoImpl cityDao;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void findByName_ShouldReturnCity() {
+        // H2 is empty by default in @JdbcTest unless we load data.
+        // Let's insert a city manually for the test
+        jdbcTemplate.execute(
+                "CREATE TABLE IF NOT EXISTS cities (id SERIAL PRIMARY KEY, name VARCHAR(255), latitude DOUBLE, longitude DOUBLE)");
+        jdbcTemplate.update("INSERT INTO cities (name, latitude, longitude) VALUES (?, ?, ?)", "TestCity", 10.0, 20.0);
+
+        Optional<City> city = cityDao.findByName("TestCity");
+
+        assertTrue(city.isPresent());
+        assertEquals("TestCity", city.get().name());
+    }
+}

@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS cities (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL UNIQUE,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS city_costs (
+    id SERIAL PRIMARY KEY,
+    city_name VARCHAR(255) NOT NULL,
+    approx_cost VARCHAR(255) NOT NULL,
+    FOREIGN KEY (city_name) REFERENCES cities(name)
+);
